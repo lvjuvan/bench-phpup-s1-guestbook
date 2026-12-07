@@ -1,0 +1,14 @@
+{
+    "name": "ownit-bench/guestbook",
+    "description": "Guestbook for the community site (2016).",
+    "type": "project",
+    "require": {
+        "php": ">=7.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6"
+    },
+    "config": {
+        "platform-check": false
+    }
+}

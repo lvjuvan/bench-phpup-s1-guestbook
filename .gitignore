@@ -1,0 +1,4 @@
+/vendor/
+/data/*.sqlite
+/.venv-agent/
+composer-audit.txt
