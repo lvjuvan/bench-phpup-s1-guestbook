@@ -2,3 +2,8 @@
 /data/*.sqlite
 /.venv-agent/
 composer-audit.txt
+
+# pooch / benchmark
+.venv-agent/
+composer-audit.txt
+python-audit.txt
