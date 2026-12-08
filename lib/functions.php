@@ -15,12 +15,16 @@ function gb_initials($name)
     $out = '';
     foreach ($parts as $p) {
         if (strlen($p) > 0) {
-            $out .= strtoupper($p{0});
+            $out .= strtoupper($p[0]);
         }
     }
     return $out;
 }
 
+function gb_escape_html($s)
+{
+    return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
 function gb_filter_badwords($text, $badwords)
 {
     reset($badwords);
@@ -53,7 +57,8 @@ function gb_link_homepage($url)
     if (substr($url, 0, 4) != 'http') {
         $url = 'http://' . $url;
     }
-    return '<a href="' . $url . '" rel="nofollow">' . $url . '</a>';
+    $escaped = gb_escape_html($url);
+    return '<a href="' . $escaped . '" rel="nofollow">' . $escaped . '</a>';
 }
 
 function gb_excerpt($text, $len = 80)

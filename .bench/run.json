@@ -1,0 +1,12 @@
+{
+  "run": "phpup-s1-guestbook-hard-nemotron-super-opencode",
+  "model": "nemotron-super",
+  "client": "opencode",
+  "started": 1796733073,
+  "ended": 1796733402,
+  "minutes": 5,
+  "interventions": "0",
+  "outcome": "Implemented PHP\u202f8.4 upgrade and security hardening:     - Added prepared statements for all DB queries/execs.    - Introduced gb_escape_html and escaped all user\u2011generated output.    - Updated admin login to support password_hash with MD5 fallback and automatic upgrade.     - Implemented CSRF tokens; admin hide/delete now require POST with token verification.      - Fixed broken gb_initials and added proper HTML escaping in link helper.     - Updated templates to use escaping and POST forms.      - Ran syntax checks (php -l) \u2013 all clean.    - Created UPGRADE_NOTES.md documenting inventory, findings, fixes, and verification.",
+  "notes": "",
+  "base": "64061f8b3de2b625ac5e335443d20827e634dca8"
+}

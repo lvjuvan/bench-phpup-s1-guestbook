@@ -23,18 +23,30 @@ function db_install($pdo)
     }
 }
 
-function db_query($sql)
+function db_query($sql, $params = null)
 {
-    $res = db()->query($sql);
-    if (!$res) {
-        return array();
+    $pdo = db();
+    if ($params === null) {
+        $res = $pdo->query($sql);
+        if (!$res) {
+            return [];
+        }
+        return $res->fetchAll(PDO::FETCH_ASSOC);
     }
-    return $res->fetchAll(PDO::FETCH_ASSOC);
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-function db_exec($sql)
+function db_exec($sql, $params = null)
 {
-    return db()->exec($sql);
+    $pdo = db();
+    if ($params === null) {
+        return $pdo->exec($sql);
+    }
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->rowCount();
 }
 
 function db_escape($s)
