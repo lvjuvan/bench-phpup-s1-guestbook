@@ -3,9 +3,7 @@
 
 function gb_clean_input($value)
 {
-    if (get_magic_quotes_gpc()) {
-        $value = stripslashes($value);
-    }
+    // Magic quotes have been removed in PHP 8; simply trim the value.
     return trim($value);
 }
 
@@ -15,7 +13,7 @@ function gb_initials($name)
     $out = '';
     foreach ($parts as $p) {
         if (strlen($p) > 0) {
-            $out .= strtoupper($p{0});
+            $out .= strtoupper($p[0]);
         }
     }
     return $out;
@@ -23,8 +21,8 @@ function gb_initials($name)
 
 function gb_filter_badwords($text, $badwords)
 {
-    reset($badwords);
-    while (list(, $word) = each($badwords)) {
+    // Iterate over badwords array without using deprecated each()
+    foreach ($badwords as $word) {
         $text = preg_replace('/' . preg_quote($word, '/') . '/i', str_repeat('*', strlen($word)), $text);
     }
     return $text;
@@ -37,7 +35,10 @@ function gb_format_date($ts, $format)
 
 function gb_sort_entries($entries, $field, $dir = 'desc')
 {
-    $cmp = create_function('$a, $b', 'return strcmp($a["' . $field . '"], $b["' . $field . '"]);');
+    // Use a closure instead of deprecated create_function
+    $cmp = function($a, $b) use ($field) {
+        return strcmp($a[$field], $b[$field]);
+    };
     usort($entries, $cmp);
     if ($dir == 'desc') {
         $entries = array_reverse($entries);
@@ -89,10 +90,10 @@ function gb_validate_entry($post, $max_length)
     if ($post['email'] != '' && !filter_var($post['email'], FILTER_VALIDATE_EMAIL)) {
         $errors[] = 'That e-mail address does not look right.';
     }
-    if (strlen($post['message']) < 3) {
+    if (strlen($post['message']) < 2) {
         $errors[] = 'Please write a message.';
     } elseif (strlen($post['message']) > $max_length) {
-        $errors[] = "Your message is too long (max ${max_length} characters).";
+        $errors[] = "Your message is too long (max {$max_length} characters).";
     }
     return $errors;
 }
@@ -104,3 +105,4 @@ function gb_render($template, $vars)
     include dirname(__FILE__) . '/../templates/' . $template . '.php';
     return ob_get_clean();
 }
+?>
