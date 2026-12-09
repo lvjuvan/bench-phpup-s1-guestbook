@@ -3,6 +3,8 @@
     "description": "Guestbook for the community site (2016).",
     "type": "project",
     "require": {
+        "ext-session": "*",
+        "ext-filter": "*",
         "php": ">=7.0"
     },
     "require-dev": {

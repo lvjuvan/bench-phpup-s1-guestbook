@@ -24,10 +24,15 @@ function entries_get($id)
 
 function entries_add($name, $email, $homepage, $message, $ip)
 {
-    $sql = "INSERT INTO entries (name, email, homepage, message, created, ip) VALUES ('"
-        . db_escape($name) . "', '" . db_escape($email) . "', '" . db_escape($homepage) . "', '"
-        . db_escape($message) . "', " . gb_now() . ", '" . $ip . "')";
-    db_exec($sql);
+    $stmt = db()->prepare("INSERT INTO entries (name, email, homepage, message, created, ip) VALUES (:name, :email, :homepage, :message, :created, :ip)");
+    $stmt->execute([
+        ':name' => $name,
+        ':email' => $email,
+        ':homepage' => $homepage,
+        ':message' => $message,
+        ':created' => gb_now(),
+        ':ip' => $ip,
+    ]);
     return db()->lastInsertId();
 }
 

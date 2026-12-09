@@ -10,12 +10,22 @@ $msg = '';
 
 if ($action == 'login' && $_SERVER['REQUEST_METHOD'] == 'POST') {
     $u = gb_clean_input($_POST['username']);
-    $p = md5($_POST['password']);
-    $rows = db_query("SELECT * FROM users WHERE username = '" . $u . "' AND password = '" . $p . "'");
-    if (count($rows) > 0) {
-        $_SESSION['admin'] = $rows[0]['username'];
-        db_exec("UPDATE users SET last_login = " . gb_now() . " WHERE id = " . $rows[0]['id']);
-        $msg = 'Welcome back, ' . $rows[0]['username'] . '!';
+    $p = $_POST['password'];
+    $stmt = db()->prepare("SELECT * FROM users WHERE username = :u");
+    $stmt->execute([':u' => $u]);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $valid = false;
+    foreach ($rows as $row) {
+        if (password_verify($p, $row['password'])) {
+            $valid = true;
+            $user = $row;
+            break;
+        }
+    }
+    if ($valid) {
+        $_SESSION['admin'] = $user['username'];
+        db_exec("UPDATE users SET last_login = " . gb_now() . " WHERE id = " . $user['id']);
+        $msg = 'Welcome back, ' . $user['username'] . '!';
     } else {
         $msg = 'Wrong username or password.';
     }
@@ -29,12 +39,20 @@ if (empty($_SESSION['admin'])) {
     exit;
 }
 
-if ($action == 'delete' && isset($_GET['id'])) {
-    entries_delete($_GET['id']);
-    $msg = 'Entry ' . $_GET['id'] . ' deleted.';
-} elseif ($action == 'hide' && isset($_GET['id'])) {
-    db_exec("UPDATE entries SET approved = 0 WHERE id = " . $_GET['id']);
-    $msg = 'Entry ' . $_GET['id'] . ' hidden.';
+if ($action == 'delete' && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
+    if (gb_check_csrf($_POST['csrf'])) {
+        entries_delete($_POST['id']);
+        $msg = 'Entry ' . $_POST['id'] . ' deleted.';
+    } else {
+        $msg = 'Invalid CSRF token.';
+    }
+} elseif ($action == 'hide' && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
+    if (gb_check_csrf($_POST['csrf'])) {
+        db_exec("UPDATE entries SET approved = 0 WHERE id = " . $_POST['id']);
+        $msg = 'Entry ' . $_POST['id'] . ' hidden.';
+    } else {
+        $msg = 'Invalid CSRF token.';
+    }
 }
 
 $entries = db_query("SELECT * FROM entries ORDER BY created DESC, id DESC");

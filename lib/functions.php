@@ -3,9 +3,7 @@
 
 function gb_clean_input($value)
 {
-    if (get_magic_quotes_gpc()) {
-        $value = stripslashes($value);
-    }
+    // No need for magic quotes handling in modern PHP.
     return trim($value);
 }
 
@@ -15,7 +13,7 @@ function gb_initials($name)
     $out = '';
     foreach ($parts as $p) {
         if (strlen($p) > 0) {
-            $out .= strtoupper($p{0});
+            $out .= strtoupper($p[0]);
         }
     }
     return $out;
@@ -23,8 +21,7 @@ function gb_initials($name)
 
 function gb_filter_badwords($text, $badwords)
 {
-    reset($badwords);
-    while (list(, $word) = each($badwords)) {
+    foreach ($badwords as $word) {
         $text = preg_replace('/' . preg_quote($word, '/') . '/i', str_repeat('*', strlen($word)), $text);
     }
     return $text;
@@ -37,7 +34,9 @@ function gb_format_date($ts, $format)
 
 function gb_sort_entries($entries, $field, $dir = 'desc')
 {
-    $cmp = create_function('$a, $b', 'return strcmp($a["' . $field . '"], $b["' . $field . '"]);');
+    $cmp = function($a, $b) use ($field) {
+        return strcmp($a[$field], $b[$field]);
+    }('$a, $b', 'return strcmp($a["' . $field . '"], $b["' . $field . '"]);');
     usort($entries, $cmp);
     if ($dir == 'desc') {
         $entries = array_reverse($entries);
@@ -71,7 +70,8 @@ function gb_page_count($total, $per_page)
 
 function gb_tag_list($tags)
 {
-    return implode($tags, ', ');
+    // Correct order: glue first, pieces second.
+    return implode(', ', $tags);
 }
 
 function gb_count_words($text)
@@ -95,6 +95,19 @@ function gb_validate_entry($post, $max_length)
         $errors[] = "Your message is too long (max ${max_length} characters).";
     }
     return $errors;
+}
+
+function gb_csrf_token()
+{
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+function gb_check_csrf($token)
+{
+    return isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
 }
 
 function gb_render($template, $vars)

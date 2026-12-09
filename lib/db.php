@@ -19,7 +19,8 @@ function db_install($pdo)
     $pdo->exec("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT, last_login INTEGER)");
     $r = $pdo->query("SELECT COUNT(*) FROM users");
     if ($r->fetchColumn() == 0) {
-        $pdo->exec("INSERT INTO users (username, password) VALUES ('" . $CONFIG['admin_user'] . "', '" . md5($CONFIG['admin_pass']) . "')");
+        $hashed = password_hash($CONFIG['admin_pass'], PASSWORD_DEFAULT);
+        $pdo->exec("INSERT INTO users (username, password) VALUES ('" . $CONFIG['admin_user'] . "', '" . $hashed . "')");
     }
 }
 
